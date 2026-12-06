@@ -82,6 +82,7 @@
     "docs/PUSH_NOTIFICATIONS.md",
     "ios/*.swift",
     "ios/*.podspec",
+    "ios/*.rb",
     "ios/Tests/*.swift",
     "android/build.gradle",
     "android/src/main",

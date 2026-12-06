@@ -49,5 +49,7 @@ target 'BareExample' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+    # Embeds the Crisp iOS SDK, from Swift Package Manager (crisp-sdk-react-native)
+    crisp_spm_post_install(installer)
   end
 end

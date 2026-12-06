@@ -39,7 +39,7 @@ Enable notifications in the config plugin, in your `app.json` or `app.config.js`
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `websiteId` | `string` | - | Your Crisp Website ID. **Required** when notifications are enabled: the plugin throws without it. |
-| `notifications.enabled` | `boolean` | `false` | Enables push notifications for Crisp. When `false`, the plugin changes nothing. |
+| `notifications.enabled` | `boolean` | `false` | Enables push notifications for Crisp. When `false`, the plugin only adds the Podfile step that [embeds the Crisp iOS SDK](../MIGRATION.md#2-install-and-rebuild). |
 | `notifications.mode` | `"sdk-managed" \| "coexistence"` | `"sdk-managed"` | How notifications are routed. See [Coexistence mode](#coexistence-mode). Any other value throws. |
 
 The plugin does not add the iOS camera and microphone usage descriptions that Crisp iOS 3.x requires: add them yourself, see the [README](../README.md#quick-start).

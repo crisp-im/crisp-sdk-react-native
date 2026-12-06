@@ -5,7 +5,7 @@
 
 ## Upgrading to 1.0 (Crisp web chatbox SDKs)
 
-Version 1.0 moves to Crisp iOS **3.1.1** and Crisp Android **3.0.0beta3**, the web chatbox SDKs. While the Android SDK is in beta, it is published on the `next` npm tag.
+Version 1.0 moves to Crisp iOS **3.1.2** and Crisp Android **3.0.0beta3**, the web chatbox SDKs. While the Android SDK is in beta, it is published on the `next` npm tag.
 
 ### 1. Check the requirements
 
@@ -20,7 +20,30 @@ npx expo install crisp-sdk-react-native@next
 npx expo prebuild --clean
 ```
 
-The config plugin options do not change. The plugin removes the Crisp Android 2.x dependencies that previous versions added to `android/app/build.gradle`.
+The config plugin options do not change, but the plugin is now required on iOS, even without notifications: `crisp-sdk-react-native` must be in the `plugins` of your app config. `npx expo install` adds it to `app.json`; with `app.config.js` or `app.config.ts`, add it yourself. The plugin removes the Crisp Android 2.x dependencies that previous versions added to `android/app/build.gradle`.
+
+**iOS: the Crisp SDK now comes from Swift Package Manager.** Crisp iOS 3.1.2 is not published on CocoaPods, whose trunk became read-only on December 2, 2026: the module adds the Crisp Swift package to its pod, and Xcode downloads it from GitHub during the build. React Native 0.88 and earlier do not embed the package's `CrispClient` framework in the app, so the config plugin adds this call to the generated Podfile, after `react_native_post_install(...)`:
+
+```ruby
+crisp_spm_post_install(installer)
+```
+
+**Bare React Native projects**, which do not run prebuild, add the call by hand inside the existing `post_install do |installer|` block, after `react_native_post_install(...)`, then run `pod install`. Do not add a second `post_install` hook:
+
+```ruby
+  post_install do |installer|
+    react_native_post_install(
+      installer,
+      config[:reactNativePath],
+      :mac_catalyst_enabled => false,
+    )
+    crisp_spm_post_install(installer)
+  end
+```
+
+Without the call, `pod install` stops and names the line to add: the app would build, then crash at launch. React Native 0.89 and later embed the framework themselves, and the call is then optional.
+
+`pod install` prints `[SPM] WARNING!!! Pod ExpoCrispSdk is using swift package(s) Crisp with static linking, this might cause linker errors. Consider using USE_FRAMEWORKS=dynamic`. React Native prints it for every Swift package: ignore it, and keep your `useFrameworks` setting.
 
 ### 3. Update your configuration
 
@@ -81,40 +104,6 @@ Platform.OS === "android" ? show() : openChat();
 On iOS, `isCrispPushNotification()` recognizes the payload of Crisp iOS 3.x notifications, which carries `sender: "crisp"`, `website_id` and `session_id`. A payload with only `crisp_website_id` no longer matches.
 
 On both platforms, keep logging out with `setTokenId(null)` then `resetSession()`: on Android, a user stops receiving notifications only once their session is reset.
-
-### 5. If Xcode rejects the Crisp resource bundles
-
-Crisp iOS 3.x ships the `CrispChatBox` and `CrispChatBoxFFI` pods, whose resource bundles keep the iOS 14 minimum of the native podspec. Xcode 27 rejects that minimum.
-
-- **Expo projects:** on every prebuild, the SDK's config plugin adds the workaround below to the generated Podfile, after `react_native_post_install(...)`. The tested Expo 54.0.38 / React Native 0.81.5 installation builds and launches with it. `expo-modules-autolinking` 57.0.6 and newer align the bundles too; the workaround then changes nothing. If the plugin cannot locate the `react_native_post_install(...)` call, it leaves the Podfile unchanged and prints a warning: add the workaround by hand.
-- **Bare React Native projects**, which do not run prebuild: if Xcode rejects the `CrispChatBox-CrispChatBox` or `CrispChatBoxFFI-CrispChatBoxFFI` resource bundle because its iOS deployment target is below the supported range, add the workaround by hand.
-
-To add the workaround by hand, insert the following **after** `react_native_post_install(...)`, inside your **existing** Podfile `post_install do |installer|` block. Do not add a second `post_install` hook:
-
-```ruby
-installer.target_installation_results.pod_target_installation_results.each_value do |result|
-  next unless %w[CrispChatBox CrispChatBoxFFI].include?(result.target.pod_name)
-
-  result.resource_bundle_targets.each do |bundle|
-    bundle.build_configurations.each do |configuration|
-      library_configuration = result.native_target.build_configurations.find do |candidate|
-        candidate.name == configuration.name
-      end
-      library_minimum = library_configuration&.build_settings&.fetch('IPHONEOS_DEPLOYMENT_TARGET', nil)
-      bundle_minimum = configuration.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
-      next if [library_minimum, bundle_minimum].any? { |value| value.nil? || value.empty? }
-      next unless Gem::Version.correct?(library_minimum) && Gem::Version.correct?(bundle_minimum)
-      next unless Gem::Version.new(bundle_minimum) < Gem::Version.new(library_minimum)
-
-      configuration.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = library_minimum
-    end
-  end
-end
-```
-
-Run `pod install` again, then rebuild. This aligns only these Crisp resource bundles with the minimum already selected for their libraries, separately for each build configuration. It keeps higher or symbolic settings, does not change your app's minimum iOS version, and does not modify the Crisp SDK. If symbolic settings still resolve below Xcode's minimum, fix their value in your app's build configuration.
-
-It is unrelated to APNs or session API behavior.
 
 ---
 

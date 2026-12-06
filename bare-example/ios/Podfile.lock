@@ -1,21 +1,6 @@
 PODS:
   - boost (1.84.0):
     - ReactNativeDependencies
-  - Crisp (3.1.1):
-    - CrispChatBox (= 3.1.1)
-  - CrispChatBox (3.1.1):
-    - CrispChatBoxFFI (= 3.1.1)
-    - CrispDomain (~> 1.0)
-    - CrispLogging (~> 1.0)
-    - CrispUtils (~> 1.0)
-  - CrispChatBoxFFI (3.1.1):
-    - CrispDomain (~> 1.0)
-    - CrispLogging (~> 1.0)
-    - CrispUtils (~> 1.0)
-  - CrispDomain (1.0.1):
-    - CrispUtils (= 1.0.1)
-  - CrispLogging (1.0.1)
-  - CrispUtils (1.0.1)
   - DoubleConversion (1.1.6):
     - ReactNativeDependencies
   - EXConstants (58.0.16):
@@ -50,7 +35,6 @@ PODS:
   - ExpoAsset (58.0.21):
     - ExpoModulesCore
   - ExpoCrispSdk (0.4.4):
-    - Crisp (= 3.1.1)
     - ExpoModulesCore
   - ExpoDomWebView (58.0.2):
     - ExpoModulesCore
@@ -2010,15 +1994,6 @@ DEPENDENCIES:
   - SocketRocket (from `build/rndeps-facades/SocketRocket`)
   - Yoga (from `build/rncore-facades/Yoga`)
 
-SPEC REPOS:
-  trunk:
-    - Crisp
-    - CrispChatBox
-    - CrispChatBoxFFI
-    - CrispDomain
-    - CrispLogging
-    - CrispUtils
-
 EXTERNAL SOURCES:
   boost:
     :path: build/rndeps-facades/boost
@@ -2222,17 +2197,11 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   boost: 8502bfdc46e2804408af2e163049ece181009af4
-  Crisp: 268a562fd14625c3a8d65cc0ad01e34677206979
-  CrispChatBox: 72e4b59fb7adb76406ead2b61c11fbf7a402252a
-  CrispChatBoxFFI: edf9079e8d1a14f5f09ed12c1f93563ec3d0f703
-  CrispDomain: 35c41deff58e808d4d5627c390eec580f0385e6d
-  CrispLogging: 73fa250dfbb33ccf3bfdd107df180b3fbc531dde
-  CrispUtils: d88e915bb611efc279689d722540b548b1db2445
   DoubleConversion: 501a575c40c0b50c89685762dd3e415e6bb26fb0
   EXConstants: aeda76f4be923fc719522ae162dd0b8c6483f9cc
   Expo: 23763d9c59158fd5cae2d5831d3e42576f61f011
   ExpoAsset: eda9e4844b55b78d4e71a0e2de767a038f3a0806
-  ExpoCrispSdk: f3c7cfa30b32d9527494e3be8b72d00235cddead
+  ExpoCrispSdk: ab57f49ff1a80eb4208e5d1c0061f2a529f3d0e7
   ExpoDomWebView: b2a6d681b9d34c23b1f584321386ca8da1d36afb
   ExpoFileSystem: 3f4f423755d1ed5ef084caeb3a62c4a3fca0bf12
   ExpoFont: daea737a2e3742f9a946f2884518e70dd37011f3
@@ -2327,6 +2296,6 @@ SPEC CHECKSUMS:
   SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
   Yoga: d1c536142c5ff8ec8cd856ab2a7c227a1d875c8e
 
-PODFILE CHECKSUM: 92171107abd93ced9ace65660445b39007d7b6ff
+PODFILE CHECKSUM: 7abbf0dcc65a900ce9ab236d1c6f4a79c00540cb
 
 COCOAPODS: 1.16.2

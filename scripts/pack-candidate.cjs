@@ -18,6 +18,7 @@ const requiredFiles = [
   "plugin/build/withExpoCrisp.js",
   "plugin/build/withExpoCrisp.d.ts",
   "ios/ExpoCrispSdk.podspec",
+  "ios/crisp_spm.rb",
   "ios/ExpoCrispSdkModule.swift",
   "ios/CrispAppDelegateSubscriber.swift",
   "ios/Tests/CrispMigrationTests.swift",
@@ -31,7 +32,7 @@ const allowedFiles = [
   /^(package\.json|README\.md|LICENSE|CHANGELOG\.md|MIGRATION\.md|app\.plugin\.js|expo-module\.config\.json)$/,
   /^docs\/(API|PUSH_NOTIFICATIONS)\.md$/,
   /^(build|plugin\/build)\/[\w./-]+\.(js|d\.ts)(\.map)?$/,
-  /^ios\/[\w-]+\.(swift|podspec)$/,
+  /^ios\/[\w-]+\.(swift|podspec|rb)$/,
   /^ios\/Tests\/[\w-]+\.swift$/,
   /^android\/build\.gradle$/,
   /^android\/src\/main\/[\w./-]+\.(kt|java|xml|png|webp)$/,
@@ -96,11 +97,11 @@ function expectedPackageFiles(root) {
   const iosFiles = ["ios", "ios/Tests"].flatMap((directory) =>
     fs
       .readdirSync(path.join(root, directory), { withFileTypes: true })
-      .filter((entry) => entry.isFile() && /\.(swift|podspec)$/.test(entry.name))
+      .filter((entry) => entry.isFile() && /\.(swift|podspec|rb)$/.test(entry.name))
       .map((entry) => path.join(root, directory, entry.name)),
   );
   const nativeFiles = [...iosFiles, ...collectFiles(path.join(root, "android/src/main"))]
-    .filter((file) => /\.(swift|podspec|kt|java|xml|png|webp)$/.test(file))
+    .filter((file) => /\.(swift|podspec|rb|kt|java|xml|png|webp)$/.test(file))
     .map((file) => path.relative(root, file).split(path.sep).join("/"));
   return [...builds, ...nativeFiles];
 }

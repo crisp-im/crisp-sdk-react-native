@@ -1,6 +1,6 @@
 import type { ConfigPlugin } from "expo/config-plugins";
 import { withAndroidNotifications } from "./withAndroid";
-import { withCrispResourceBundles, withIosNotifications } from "./withIos";
+import { withCrispSwiftPackage, withIosNotifications } from "./withIos";
 
 type ExpoCrispPluginProps = {
   /**
@@ -55,8 +55,8 @@ const withExpoCrisp: ConfigPlugin<ExpoCrispPluginProps> = (
   config,
   { websiteId, notifications = { enabled: false } } = {},
 ) => {
-  // Needed to build with Xcode 27, with or without notifications
-  config = withCrispResourceBundles(config);
+  // Embeds the Crisp iOS SDK, with or without notifications
+  config = withCrispSwiftPackage(config);
 
   if (!notifications.enabled) {
     return config;

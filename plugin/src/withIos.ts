@@ -89,46 +89,29 @@ const withIosCoexistence: ConfigPlugin<IosNotificationConfig> = (config, { websi
 };
 
 // =============================================================================
-// Crisp resource bundles
+// Crisp iOS SDK from Swift Package Manager
 // =============================================================================
 
-const RESOURCE_BUNDLES_TAG = "crisp-sdk-react-native-resource-bundles";
+const SWIFT_PACKAGE_TAG = "crisp-sdk-react-native-swift-package";
 
-// Also in MIGRATION.md step 5, for Podfiles that prebuild does not generate
-export const RESOURCE_BUNDLES_FIX = `installer.target_installation_results.pod_target_installation_results.each_value do |result|
-  next unless %w[CrispChatBox CrispChatBoxFFI].include?(result.target.pod_name)
-
-  result.resource_bundle_targets.each do |bundle|
-    bundle.build_configurations.each do |configuration|
-      library_configuration = result.native_target.build_configurations.find do |candidate|
-        candidate.name == configuration.name
-      end
-      library_minimum = library_configuration&.build_settings&.fetch('IPHONEOS_DEPLOYMENT_TARGET', nil)
-      bundle_minimum = configuration.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
-      next if [library_minimum, bundle_minimum].any? { |value| value.nil? || value.empty? }
-      next unless Gem::Version.correct?(library_minimum) && Gem::Version.correct?(bundle_minimum)
-      next unless Gem::Version.new(bundle_minimum) < Gem::Version.new(library_minimum)
-
-      configuration.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = library_minimum
-    end
-  end
-end`;
+// Defined in ios/crisp_spm.rb, which the podspec loads; also in MIGRATION.md for bare projects
+export const CRISP_POST_INSTALL = "crisp_spm_post_install";
 
 /**
- * Crisp iOS 3.x resource bundles keep the iOS 14 minimum of their podspec, which Xcode 27
- * rejects, while React Native raises the libraries to the app minimum. The plugin aligns the
- * bundles with their library in the Podfile, right after `react_native_post_install`, which sets
- * the library minimum it reads. Recent `expo-modules-autolinking` versions (57.0.6 and later)
- * align them too; the step then changes nothing, as it only raises a bundle below its library.
+ * The podspec installs the Crisp iOS SDK as a Swift package. React Native 0.88 and earlier do
+ * not embed its `CrispClient` framework in the app, which then crashes at launch, so the plugin
+ * calls `crisp_spm_post_install` right after `react_native_post_install` in the Podfile. On
+ * React Native 0.89 and later, which embed it, the call does nothing.
  */
-export const withCrispResourceBundles: ConfigPlugin = (config) => {
+export const withCrispSwiftPackage: ConfigPlugin = (config) => {
   return withPodfile(config, (config) => {
-    const contents = addCrispResourceBundlesFix(config.modResults.contents);
+    const contents = addCrispPostInstall(config.modResults.contents);
     if (contents === null) {
       WarningAggregator.addWarningIOS(
         "crisp-sdk-react-native",
-        "Could not locate the react_native_post_install(...) call in the Podfile: align the " +
-          "Crisp resource bundles by hand if Xcode rejects them, see MIGRATION.md step 5",
+        "Could not locate the react_native_post_install(...) call in the Podfile: add " +
+          `${CRISP_POST_INSTALL}(installer) after it by hand, see MIGRATION.md. ` +
+          "Without it, pod install stops.",
       );
       return config;
     }
@@ -138,46 +121,51 @@ export const withCrispResourceBundles: ConfigPlugin = (config) => {
 };
 
 /**
- * Inserts the fix after the `react_native_post_install(...)` call, replacing the one an earlier
+ * Inserts the call after the `react_native_post_install(...)` call, replacing the one an earlier
  * prebuild inserted. Returns null when it cannot locate the call.
  */
-export function addCrispResourceBundlesFix(podfile: string): string | null {
-  const begin = `# @generated begin ${RESOURCE_BUNDLES_TAG}`;
-  const end = `# @generated end ${RESOURCE_BUNDLES_TAG}`;
-  const withoutFix = podfile.replace(
+export function addCrispPostInstall(podfile: string): string | null {
+  const begin = `# @generated begin ${SWIFT_PACKAGE_TAG}`;
+  const end = `# @generated end ${SWIFT_PACKAGE_TAG}`;
+  const withoutCall = podfile.replace(
     new RegExp(`\\n[ \\t]*${escapeRegExp(begin)}[\\s\\S]*?${escapeRegExp(end)}[^\\n]*`),
     "",
   );
 
   // Only a call that starts its line: skips commented-out calls
-  const match = /^[ \t]*react_native_post_install\(/m.exec(withoutFix);
+  const match = /^[ \t]*react_native_post_install\(/m.exec(withoutCall);
   if (!match) return null;
   const call = match.index + match[0].indexOf("react_native_post_install");
+  const open = call + "react_native_post_install".length;
 
   let depth = 0;
   let close = -1;
-  for (let index = call + "react_native_post_install".length; index < withoutFix.length; index++) {
-    if (withoutFix[index] === "(") depth++;
-    if (withoutFix[index] === ")" && --depth === 0) {
+  for (let index = open; index < withoutCall.length; index++) {
+    if (withoutCall[index] === "(") depth++;
+    if (withoutCall[index] === ")" && --depth === 0) {
       close = index;
       break;
     }
   }
   if (close === -1) return null;
 
-  const lineStart = withoutFix.lastIndexOf("\n", call) + 1;
-  const indent = /^[ \t]*/.exec(withoutFix.slice(lineStart, call))?.[0] ?? "";
-  const lineEnd = withoutFix.indexOf("\n", close);
-  const insertAt = lineEnd === -1 ? withoutFix.length : lineEnd;
+  // The post_install block parameter, passed first to react_native_post_install
+  const firstArgument = withoutCall.slice(open + 1, close).split(",")[0].trim();
+  const installer = /^[a-z_]\w*$/.test(firstArgument) ? firstArgument : "installer";
+
+  const lineStart = withoutCall.lastIndexOf("\n", call) + 1;
+  const indent = /^[ \t]*/.exec(withoutCall.slice(lineStart, call))?.[0] ?? "";
+  const lineEnd = withoutCall.indexOf("\n", close);
+  const insertAt = lineEnd === -1 ? withoutCall.length : lineEnd;
   const block = [
     `${begin} - expo prebuild (DO NOT MODIFY)`,
-    ...RESOURCE_BUNDLES_FIX.split("\n"),
+    `${CRISP_POST_INSTALL}(${installer})`,
     end,
   ]
-    .map((line) => (line ? indent + line : line))
+    .map((line) => indent + line)
     .join("\n");
 
-  return `${withoutFix.slice(0, insertAt)}\n${block}${withoutFix.slice(insertAt)}`;
+  return `${withoutCall.slice(0, insertAt)}\n${block}${withoutCall.slice(insertAt)}`;
 }
 
 function escapeRegExp(value: string): string {

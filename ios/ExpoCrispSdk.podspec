@@ -1,4 +1,5 @@
 require 'json'
+require_relative 'crisp_spm'
 
 package = JSON.parse(File.read(File.join(__dir__, '..', 'package.json')))
 
@@ -16,7 +17,8 @@ Pod::Spec.new do |s|
   s.platform       = :ios, '14.0'
 
   s.dependency 'ExpoModulesCore'
-  s.dependency 'Crisp', '3.1.1'
+  # Crisp iOS SDK, from Swift Package Manager: see crisp_spm.rb
+  crisp_spm_dependency(s)
 
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',

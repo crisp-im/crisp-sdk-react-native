@@ -47,7 +47,7 @@
 
 ## Features
 
-- Live chat with the Crisp chatbox, built on Crisp iOS 3.1.1 and Crisp Android 3.0.0beta3
+- Live chat with the Crisp chatbox, built on Crisp iOS 3.1.2 and Crisp Android 3.0.0beta3
 - User identification, session data, segments and timeline events
 - Helpdesk search and articles, bot scenarios and operator messages
 - A React hook for session, chat, message, notification and log events
@@ -83,7 +83,7 @@ Expo Go is not supported: the SDK uses native code, so you need a [development b
 npx expo install crisp-sdk-react-native@next
 ```
 
-This also adds `crisp-sdk-react-native` to `plugins` in `app.json`. Without options the config plugin changes nothing; it is only needed for [push notifications](./docs/PUSH_NOTIFICATIONS.md).
+This also adds `crisp-sdk-react-native` to `plugins` in `app.json`; with `app.config.js` or `app.config.ts`, add it yourself. The config plugin is required: on iOS, it adds the Podfile step that embeds the Crisp iOS SDK. Its options set up [push notifications](./docs/PUSH_NOTIFICATIONS.md).
 
 **2. Add the iOS usage descriptions** to `app.json`. Crisp iOS 3.x requires them before opening the chat, even for text-only conversations: without them, it shows a configuration screen instead of the chat. The config plugin does not add them. They do not request any permission; use wording suited to your app.
 
@@ -115,7 +115,7 @@ export default function App() {
 
 In an Expo Router app, call `configure()` in `app/_layout.tsx`.
 
-**4. Build and run** the native app. Expo SDK 54 and newer already use `compileSdk` 36 or newer, AGP 8.11 or newer and Kotlin 2.1.20 or newer, so Android needs no extra build settings. The config plugin also adjusts the generated Podfile so that Xcode 27 accepts the Crisp resource bundles, see the [migration guide](./MIGRATION.md#5-if-xcode-rejects-the-crisp-resource-bundles).
+**4. Build and run** the native app. Expo SDK 54 and newer already use `compileSdk` 36 or newer, AGP 8.11 or newer and Kotlin 2.1.20 or newer, so Android needs no extra build settings. On iOS, Xcode downloads the Crisp iOS SDK from GitHub with Swift Package Manager during the first build.
 
 ```bash
 npx expo run:ios # or: npx expo run:android
@@ -123,13 +123,14 @@ npx expo run:ios # or: npx expo run:android
 
 ### Bare React Native
 
-Requirements: React Native 0.81+, iOS 15.1+, Android `minSdkVersion` 24+ and `compileSdkVersion` 36+, Android Gradle Plugin 8.11+, Kotlin 2.1.20+, Node.js 20.19.4+. If Xcode 27 rejects the Crisp resource bundles, add the Podfile workaround from the [migration guide](./MIGRATION.md#5-if-xcode-rejects-the-crisp-resource-bundles).
+Requirements: React Native 0.81+, iOS 15.1+, Android `minSdkVersion` 24+ and `compileSdkVersion` 36+, Android Gradle Plugin 8.11+, Kotlin 2.1.20+, Node.js 20.19.4+.
 
 ```bash
 npx install-expo-modules@latest
 npm install crisp-sdk-react-native@next
-cd ios && pod install
 ```
+
+Then add `crisp_spm_post_install(installer)` to your Podfile's `post_install` block, after `react_native_post_install(...)`, as shown in the [migration guide](./MIGRATION.md#2-install-and-rebuild), and run `cd ios && pod install`. Without it, `pod install` stops.
 
 [`install-expo-modules`](https://docs.expo.dev/bare/installing-expo-modules/) configures your iOS and Android projects for Expo modules. Add the camera and microphone descriptions to your app target's `Info.plist`, as shown in the [migration guide](./MIGRATION.md#3-update-your-configuration), then call `configure()` and `show()` as above.
 
@@ -193,7 +194,7 @@ See the full table in the [API reference](./docs/API.md#platform-differences) an
 - **iOS shows a configuration screen instead of the chat**: add the [usage descriptions](#quick-start) and rebuild.
 - **The conversation is lost after a reinstall**: call `setTokenId()` with a unique user ID.
 - **Push notifications do not arrive**: see [push troubleshooting](./docs/PUSH_NOTIFICATIONS.md#troubleshooting).
-- **Xcode 27 rejects the `CrispChatBox` resource bundle**: see the [Podfile workaround](./MIGRATION.md#5-if-xcode-rejects-the-crisp-resource-bundles).
+- **`pod install` asks for `crisp_spm_post_install(installer)`**: add `crisp-sdk-react-native` to `plugins` and run `npx expo prebuild`, or in a bare project add the call to your Podfile, see the [migration guide](./MIGRATION.md#2-install-and-rebuild).
 - **iOS build fails with missing `CrispSDK.session.*` symbols**: [clear `DerivedData`](./MIGRATION.md#ios-build-fails-locally-with-missing-crispsdksession-symbols).
 
 ## Documentation
