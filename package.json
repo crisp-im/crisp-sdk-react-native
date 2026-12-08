@@ -1,6 +1,6 @@
 {
   "name": "crisp-sdk-react-native",
-  "version": "0.4.4",
+  "version": "1.0.0-next.0",
   "description": "Expo Module bridge for Crisp Chat iOS and Android SDK",
   "keywords": [
     "crisp",
