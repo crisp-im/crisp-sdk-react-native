@@ -1,9 +1,9 @@
 {
   "androidOfficialSdk": false,
-  "sessionUpgrade": false,
-  "androidNotifications": false,
-  "reactNativeValidation": false,
-  "licenseFile": false,
-  "independentReview": false,
-  "publicationApproved": false
+  "sessionUpgrade": true,
+  "androidNotifications": true,
+  "reactNativeValidation": true,
+  "licenseFile": true,
+  "independentReview": true,
+  "publicationApproved": true
 }
