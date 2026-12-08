@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const { test } = require("node:test");
 const { assertReleaseReady, npmDistTag, releaseCriteria } = require("../check-release.cjs");
@@ -80,14 +81,18 @@ test("prereleases publish to the dist-tag named by their identifier", () => {
 test("the CLI enforces the actual readiness file without publishing", () => {
   const root = path.resolve(__dirname, "../..");
   const readiness = JSON.parse(fs.readFileSync(path.join(root, ".release-readiness.json"), "utf8"));
+  const { version } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+  let criteriaMet = true;
+  try {
+    assertReleaseReady(readiness, version);
+  } catch {
+    criteriaMet = false;
+  }
   const check = () =>
     execFileSync(process.execPath, [path.resolve(__dirname, "../check-release.cjs")], {
       stdio: "pipe",
     });
-  if (
-    Object.keys(releaseCriteria).every((criterion) => readiness[criterion] === true) &&
-    fs.existsSync(path.join(root, "LICENSE"))
-  ) {
+  if (criteriaMet && fs.existsSync(path.join(root, "LICENSE"))) {
     assert.match(check().toString(), /does not publish anything/);
   } else {
     assert.throws(
