@@ -115,7 +115,7 @@ crisp_spm_post_install(installer)
 once = File.read(app.embed_frameworks_script_path)
 crisp_spm_post_install(installer)
 twice = File.read(app.embed_frameworks_script_path)
-File.write(app.embed_frameworks_script_path, twice.sub('crisp-sdk-ios 3.1.', 'crisp-sdk-ios 3.0.'))
+File.write(app.embed_frameworks_script_path, twice.sub(/crisp-sdk-ios \d+\.\d+\.\d+/, 'crisp-sdk-ios 0.0.0'))
 crisp_spm_post_install(installer)
 after_bump = File.read(app.embed_frameworks_script_path)
 

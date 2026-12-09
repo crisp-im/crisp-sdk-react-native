@@ -5,11 +5,11 @@
 
 ## Upgrading to 1.0 (Crisp web chatbox SDKs)
 
-Version 1.0 moves to Crisp iOS **3.1.2** and Crisp Android **3.0.0beta3**, the web chatbox SDKs. While the Android SDK is in beta, it is published on the `next` npm tag.
+Version 1.0 moves to Crisp iOS **3.2.0** and Crisp Android **3.0.0**, the web chatbox SDKs. Until 1.0.0 is released, it is published on the `next` npm tag.
 
 ### 1. Check the requirements
 
-- **Expo SDK 54 or newer** (React Native 0.81 or newer). Crisp Android 3.0.0beta3 requires `compileSdk` 36, Android Gradle Plugin 8.11 or newer and Kotlin 2.1.20 or newer, which Expo SDK 54 already provides. On Expo SDK 53 or older, stay on `crisp-sdk-react-native@0.1.4`.
+- **Expo SDK 54 or newer** (React Native 0.81 or newer). Crisp Android 3.0.0 requires `compileSdk` 36, Android Gradle Plugin 8.11 or newer and Kotlin 2.1.20 or newer, which Expo SDK 54 already provides. On Expo SDK 53 or older, stay on `crisp-sdk-react-native@0.1.4`.
 - iOS 14 or newer.
 - **License:** 1.0 is distributed under the Crisp license of the native SDKs: you may use it as is, modifications are not allowed. Versions up to 0.4.4 stay under MIT.
 
@@ -22,7 +22,7 @@ npx expo prebuild --clean
 
 The config plugin options do not change, but the plugin is now required on iOS, even without notifications: `crisp-sdk-react-native` must be in the `plugins` of your app config. `npx expo install` adds it to `app.json`; with `app.config.js` or `app.config.ts`, add it yourself. The plugin removes the Crisp Android 2.x dependencies that previous versions added to `android/app/build.gradle`.
 
-**iOS: the Crisp SDK now comes from Swift Package Manager.** Crisp iOS 3.1.2 is not published on CocoaPods, whose trunk became read-only on December 2, 2026: the module adds the Crisp Swift package to its pod, and Xcode downloads it from GitHub during the build. React Native 0.88 and earlier do not embed the package's `CrispClient` framework in the app, so the config plugin adds this call to the generated Podfile, after `react_native_post_install(...)`:
+**iOS: the Crisp SDK now comes from Swift Package Manager.** Crisp iOS 3.2.0 is not published on CocoaPods, whose trunk became read-only on December 2, 2026: the module adds the Crisp Swift package to its pod, and Xcode downloads it from GitHub during the build. React Native 0.88 and earlier do not embed the package's `CrispClient` framework in the app, so the config plugin adds this call to the generated Podfile, after `react_native_post_install(...)`:
 
 ```ruby
 crisp_spm_post_install(installer)
@@ -82,7 +82,7 @@ On Android:
 | API | Change | What to do |
 | --- | --- | --- |
 | `show()` | Opens the chatbox in a bottom sheet above your app, instead of a full-screen activity. | Nothing. |
-| `openChat()` | Throws `ERR_CRISP_UNSUPPORTED`: Crisp Android 3.0.0beta3 cannot open the chat section directly. | Call `show()` on Android. |
+| `openChat()` | Throws `ERR_CRISP_UNSUPPORTED`: Crisp Android 3.0.0 cannot open the chat section directly. | Call `show()` on Android. |
 | `getSessionIdentifier()` | Resolves to `null` unless the chatbox is shown. | Read the session identifier from the `onSessionLoaded` event. |
 | `showMessage()`, `runBotScenario()` | Run once a chatbox is ready: right away if it is shown, otherwise the next time it is. | Nothing. |
 | `onMessageSent`, `onMessageReceived` | The `content` of non-text messages is an empty string, as on iOS. | Do not rely on `content` for audio, file or other non-text messages. |
@@ -97,7 +97,7 @@ For every platform difference, see the [API reference](./docs/API.md#platform-di
 import { Platform } from "react-native";
 import { openChat, show } from "crisp-sdk-react-native";
 
-// openChat() is not supported by Crisp Android 3.0.0beta3
+// openChat() is not supported by Crisp Android 3.0.0
 Platform.OS === "android" ? show() : openChat();
 ```
 
