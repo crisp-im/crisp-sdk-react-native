@@ -1,0 +1,9 @@
+{
+  "androidOfficialSdk": true,
+  "sessionUpgrade": true,
+  "androidNotifications": true,
+  "reactNativeValidation": true,
+  "licenseFile": true,
+  "independentReview": true,
+  "publicationApproved": true
+}
