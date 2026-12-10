@@ -47,7 +47,7 @@
 
 ## Features
 
-- Live chat with the Crisp chatbox, built on Crisp iOS 3.1.2 and Crisp Android 3.0.0beta3
+- Live chat with the Crisp chatbox, built on Crisp iOS 3.2.0 and Crisp Android 3.0.0
 - User identification, session data, segments and timeline events
 - Helpdesk search and articles, bot scenarios and operator messages
 - A React hook for session, chat, message, notification and log events
@@ -70,7 +70,7 @@
 
 > [!NOTE]
 > Version 1.0 is built on the native Crisp iOS 3.x and Android 3.x SDKs, which embed the Crisp
-> web chatbox. It is published on the `next` npm tag while Crisp Android 3.x is in beta. To upgrade from 0.4, see the
+> web chatbox. Until 1.0.0 is released, it is published on the `next` npm tag. To upgrade from 0.4, see the
 > [migration guide](./MIGRATION.md#upgrading-to-10-crisp-web-chatbox-sdks).
 
 ## Quick start

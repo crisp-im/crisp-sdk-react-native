@@ -16,7 +16,7 @@
 # `pod install` stops if it is missing and React Native does not embed the framework.
 
 CRISP_IOS_SDK_URL = 'https://github.com/crisp-im/crisp-sdk-ios'.freeze
-CRISP_IOS_SDK_VERSION = '3.1.2'.freeze
+CRISP_IOS_SDK_VERSION = '3.2.0'.freeze
 CRISP_SPM_POD_NAME = 'ExpoCrispSdk'.freeze
 CRISP_SPM_FRAMEWORK = 'CrispClient'.freeze
 CRISP_SPM_POST_INSTALL = 'crisp_spm_post_install'.freeze
