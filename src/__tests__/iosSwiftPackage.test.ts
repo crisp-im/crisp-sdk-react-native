@@ -205,7 +205,8 @@ describe("ios/crisp_spm.rb", () => {
 
   it("matches the Crisp iOS version the docs give", () => {
     const version = readFileSync(join(root, "ios/crisp_spm.rb"), "utf8").match(/CRISP_IOS_SDK_VERSION = '([^']+)'/)![1];
-    for (const doc of ["README.md", "MIGRATION.md", "docs/API.md", ".changeset/web-chatbox-sdks.md"]) {
+    // Changesets are consumed during versioning; only maintained docs describe the current SDK.
+    for (const doc of ["README.md", "MIGRATION.md", "docs/API.md"]) {
       const versions = [...readFileSync(join(root, doc), "utf8").matchAll(/Crisp iOS (?:SDK )?\**(\d+\.\d+\.\d+)/g)].map((m) => m[1]);
       expect({ doc, versions: [...new Set(versions)] }).toEqual({ doc, versions: [version] });
     }
