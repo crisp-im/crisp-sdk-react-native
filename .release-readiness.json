@@ -1,5 +1,5 @@
 {
-  "androidOfficialSdk": false,
+  "androidOfficialSdk": true,
   "sessionUpgrade": true,
   "androidNotifications": true,
   "reactNativeValidation": true,
