@@ -5,7 +5,7 @@
 
 ## Upgrading to 1.0 (Crisp web chatbox SDKs)
 
-Version 1.0 moves to Crisp iOS **3.2.1** and Crisp Android **3.0.2**, the web chatbox SDKs. Until 1.0.0 is released, it is published on the `next` npm tag.
+Version 1.0 moves to Crisp iOS **3.2.1** and Crisp Android **3.0.2**, the web chatbox SDKs.
 
 ### 1. Check the requirements
 
@@ -16,7 +16,7 @@ Version 1.0 moves to Crisp iOS **3.2.1** and Crisp Android **3.0.2**, the web ch
 ### 2. Install and rebuild
 
 ```bash
-npx expo install crisp-sdk-react-native@next
+npx expo install crisp-sdk-react-native
 npx expo prebuild --clean
 ```
 
