@@ -47,7 +47,7 @@
 
 ## Features
 
-- Live chat with the Crisp chatbox, built on Crisp iOS 3.2.0 and Crisp Android 3.0.0
+- Live chat with the Crisp chatbox, built on Crisp iOS 3.2.1 and Crisp Android 3.0.2
 - User identification, session data, segments and timeline events
 - Helpdesk search and articles, bot scenarios and operator messages
 - A React hook for session, chat, message, notification and log events
