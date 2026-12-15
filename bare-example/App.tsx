@@ -19,7 +19,7 @@ import {
   useCrispEvents,
 } from "crisp-sdk-react-native";
 import { useEffect, useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 // 1. Get your Website ID from https://app.crisp.chat/settings/websites/
@@ -175,8 +175,14 @@ function HomeScreen() {
           <Pressable
             style={[styles.button, styles.chatButton]}
             onPress={() => {
-              openChat();
-              console.log("[Crisp] Opened chat via openChat()");
+              // openChat() throws ERR_CRISP_UNSUPPORTED on Android: call show() there
+              if (Platform.OS === "android") {
+                show();
+                console.log("[Crisp] Opened chat via show(), as openChat() is iOS only");
+              } else {
+                openChat();
+                console.log("[Crisp] Opened chat via openChat()");
+              }
             }}
           >
             <Text style={styles.buttonText}>Open Chat (openChat)</Text>
@@ -193,7 +199,7 @@ function HomeScreen() {
         </View>
         <Text style={styles.hint}>
           Tap "Open Helpdesk" first, close the widget, then tap "Open Chat (openChat)". It should
-          open on the Chat tab, not Helpdesk.
+          open on the Chat tab, not Helpdesk. On Android, it calls show() instead.
         </Text>
 
         {/* Events */}

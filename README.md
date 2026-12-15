@@ -47,7 +47,7 @@
 
 ## Features
 
-- Live chat with the Crisp chatbox, built on Crisp iOS 3.2.0 and Crisp Android 3.0.0
+- Live chat with the Crisp chatbox, built on Crisp iOS 3.2.1 and Crisp Android 3.0.2
 - User identification, session data, segments and timeline events
 - Helpdesk search and articles, bot scenarios and operator messages
 - A React hook for session, chat, message, notification and log events
@@ -59,7 +59,7 @@
 >
 > | SDK Version | Expo Compatibility |
 > |---|---|
-> | **1.0.0+** (`next` tag) | Expo SDK 54+ (`compileSdk` 36, AGP 8.11+ and Kotlin 2.1.20+ required by Crisp Android SDK 3.x) |
+> | **1.0.0+** | Expo SDK 54+ (`compileSdk` 36, AGP 8.11+ and Kotlin 2.1.20+ required by Crisp Android SDK 3.x) |
 > | **0.2.0 to 0.4.x** | Expo SDK 54+ (AGP 8.9.1+ required by Crisp Android SDK 2.0.16+) |
 > | **0.1.4** | Expo SDK 51+ |
 >
@@ -70,7 +70,7 @@
 
 > [!NOTE]
 > Version 1.0 is built on the native Crisp iOS 3.x and Android 3.x SDKs, which embed the Crisp
-> web chatbox. Until 1.0.0 is released, it is published on the `next` npm tag. To upgrade from 0.4, see the
+> web chatbox. To upgrade from 0.4, see the
 > [migration guide](./MIGRATION.md#upgrading-to-10-crisp-web-chatbox-sdks).
 
 ## Quick start
@@ -80,7 +80,7 @@ Expo Go is not supported: the SDK uses native code, so you need a [development b
 **1. Install the package.** With another package manager, use `bunx`, `pnpm dlx` or `yarn dlx` instead of `npx`.
 
 ```bash
-npx expo install crisp-sdk-react-native@next
+npx expo install crisp-sdk-react-native
 ```
 
 This also adds `crisp-sdk-react-native` to `plugins` in `app.json`; with `app.config.js` or `app.config.ts`, add it yourself. The config plugin is required: on iOS, it adds the Podfile step that embeds the Crisp iOS SDK. Its options set up [push notifications](./docs/PUSH_NOTIFICATIONS.md).
@@ -127,7 +127,7 @@ Requirements: React Native 0.81+, iOS 15.1+, Android `minSdkVersion` 24+ and `co
 
 ```bash
 npx install-expo-modules@latest
-npm install crisp-sdk-react-native@next
+npm install crisp-sdk-react-native
 ```
 
 Then add `crisp_spm_post_install(installer)` to your Podfile's `post_install` block, after `react_native_post_install(...)`, as shown in the [migration guide](./MIGRATION.md#2-install-and-rebuild), and run `cd ios && pod install`. Without it, `pod install` stops.
